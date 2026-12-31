@@ -18,3 +18,6 @@ frontend/.vite/
 .venv-docs/
 site/
 uploads/
+
+# Local reference clones (do not commit third-party repos)
+references/

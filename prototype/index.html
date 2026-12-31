@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>健康管理辅助诊疗系统 · 原型演示</title>
+<style>
+:root{
+  --primary:#1677ff; --primary2:#36cfc9; --primary-soft:#e8f3ff;
+  --text:#1f2d3d; --muted:#7a8aa0; --line:#eaf1fb; --bg:#eef4fb;
+  --ok:#22c55e; --ok-soft:#eafaf0; --warn:#fa8c16; --warn-soft:#fff7e8;
+  --danger:#ff4d4f; --danger-soft:#fff1f0; --card:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--text); background:linear-gradient(180deg,#eef5ff 0%,#f6f9fd 100%);
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+/* ---------- top proto bar ---------- */
+.proto-bar{
+  position:sticky;top:0;z-index:50;height:56px;padding:0 20px;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(10px);
+  border-bottom:1px solid #e3edf9;
+}
+.proto-bar .brand{font-weight:700;font-size:15px;white-space:nowrap}
+.proto-bar .brand small{font-weight:400;color:var(--muted);margin-left:8px}
+.role-tabs{display:flex;gap:6px;background:#eaf2fc;padding:4px;border-radius:12px}
+.role-tabs button{padding:6px 18px;border-radius:9px;font-size:14px;color:#5a6b82}
+.role-tabs button.active{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 2px 8px rgba(22,119,255,.15)}
+.proto-hint{margin-left:auto;font-size:12px;color:var(--muted)}
+/* ---------- phone ---------- */
+.patient-wrap{display:flex;justify-content:center;padding:22px 16px 30px}
+.phone{
+  position:relative;width:min(430px,100vw - 32px);height:calc(100vh - 110px);min-height:640px;max-height:860px;
+  background:linear-gradient(180deg,#f7fbff 0%,#eef5ff 100%);
+  border-radius:36px;box-shadow:0 22px 60px rgba(35,85,150,.18),0 0 0 8px #fff;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.screen{flex:1;overflow-y:auto;padding:16px 16px 92px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.p-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.p-header h1{font-size:19px;margin:0;font-weight:700}
+.p-header .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#69b1ff,#36cfc9);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex:none}
+.elder-toggle{margin-left:auto;font-size:12px;color:#5a6b82;background:#fff;border:1px solid #e3edf9;border-radius:999px;padding:6px 10px;display:flex;align-items:center;gap:6px}
+.switch{width:28px;height:16px;border-radius:999px;background:#d4deea;position:relative}
+.switch::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.back-btn{width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #e3edf9;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(38,90,150,.06);margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.card-title .dot{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.card-title .more{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400}
+.muted{color:var(--muted)}
+.tiny{font-size:12px}
+/* home */
+.hero{background:linear-gradient(145deg,#ffffff 0%,#f7fbff 60%,#eef7ff 100%);border:1px solid #edf4fc}
+.hero-top{display:flex;justify-content:space-between;gap:10px}
+.hero-score{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.score-num{font-size:40px;font-weight:800;line-height:1}
+.score-ring{width:76px;height:76px;border-radius:50%;background:conic-gradient(#fa8c16 0 85%,#f0f4fa 85% 100%);display:flex;align-items:center;justify-content:center;flex:none}
+.score-ring span{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fa8c16;font-size:15px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid;background:#fff;display:inline-flex;align-items:center;gap:4px}
+.pill.blue{color:#1677ff;border-color:#b7d8ff;background:#f0f7ff}
+.pill.cyan{color:#08979c;border-color:#b5f5ec;background:#e6fffb}
+.pill.orange{color:#d46b08;border-color:#ffd591;background:#fff7e6}
+.pill.red{color:#cf1322;border-color:#ffa39e;background:#fff1f0}
+.pill.green{color:#237804;border-color:#b7eb8f;background:#f6ffed}
+.pill.gray{color:#5a6b82;border-color:#dde6f0;background:#f7f9fc}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.entry{background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(38,90,150,.06);text-align:left;display:flex;flex-direction:column;gap:8px;min-height:92px}
+.entry .ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.entry b{font-size:14px}
+.entry small{color:var(--muted);font-size:12px;line-height:1.4}
+.bg-blue{background:#e8f3ff}.bg-cyan{background:#e6fffb}.bg-orange{background:#fff7e6}.bg-purple{background:#f4efff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:12px;color:#36506e;background:#fff;border:1px solid #e3edf9;border-radius:999px;padding:8px 12px}
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list-item:first-child{border-top:none}
+.list-item .grow{flex:1;min-width:0}
+.list-item .grow b{font-size:13px;display:block}
+.list-item .grow small{font-size:12px;color:var(--muted)}
+/* bottom nav */
+.bottom-nav{
+  position:absolute;left:0;right:0;bottom:0;height:74px;padding:8px 10px 10px;
+  display:flex;justify-content:space-around;align-items:center;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid #eaf1fb;
+}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#8a99ad;min-width:54px}
+.bn-item .bn-ico{font-size:18px;line-height:1}
+.bn-item.active{color:var(--primary);font-weight:700}
+/* consult */
+.consult-wrap{display:flex;flex-direction:column;min-height:100%}
+.msg{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+.msg .m-avatar{width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(135deg,#69b1ff,#36cfc9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.msg.user{flex-direction:row-reverse}
+.msg.user .m-avatar{background:linear-gradient(135deg,#ffc069,#fa8c16)}
+.bubble{max-width:82%;background:#fff;border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.55;box-shadow:0 3px 10px rgba(38,90,150,.05);white-space:pre-wrap}
+.msg.user .bubble{background:linear-gradient(135deg,#1677ff,#3c9cff);color:#fff}
+.report-card{border:1px solid #ffe0b8;background:linear-gradient(180deg,#fffdf8,#fff)}
+.report-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.report-head b{font-size:15px}
+.report-head .status{margin-left:auto;font-size:11px;padding:4px 8px;border-radius:999px}
+.summary-box{background:#f5f7fa;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;margin-bottom:10px}
+.r-section{font-size:12px;color:#5a6b82;font-weight:700;margin:10px 0 6px;display:flex;align-items:center;gap:6px}
+.r-section::before{content:"";width:3px;height:12px;border-radius:2px;background:#2f3b4c}
+.dot-tags{display:flex;flex-wrap:wrap;gap:6px}
+.dept-pill{display:inline-block;background:#1f2d3d;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600}
+.r-list{margin:0;padding-left:18px;font-size:13px;line-height:1.8}
+.source-row{display:flex;flex-wrap:wrap;gap:6px}
+.source-tag{font-size:11px;background:#f0f7ff;color:#1677ff;border:1px solid #d6e8ff;border-radius:8px;padding:3px 8px}
+.disclaimer{font-size:11px;color:#98a6b8;margin-top:10px;line-height:1.5;border-top:1px dashed #e8eef7;padding-top:8px}
+.emergency{border:1px solid #ffccc7;background:#fff1f0}
+.emergency .report-head b{color:#cf1322}
+.consult-input{position:absolute;left:12px;right:12px;bottom:82px;display:flex;gap:8px;background:#fff;border:1px solid #e3edf9;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 6px 20px rgba(38,90,150,.12)}
+.consult-input input{flex:1;border:none;outline:none;font-size:13px;background:transparent}
+.send-btn{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1677ff,#36cfc9);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.demo-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.demo-btn{font-size:12px;border:1px dashed #b7d8ff;color:#1677ff;background:#f5faff;border-radius:10px;padding:7px 10px}
+.demo-btn.danger{border-color:#ffa39e;color:#cf1322;background:#fff5f5}
+/* metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.metric-card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 5px 14px rgba(38,90,150,.05)}
+.metric-card .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.metric-card .val{font-size:22px;font-weight:800}
+.metric-card .val small{font-size:11px;font-weight:400;color:var(--muted);margin-left:3px}
+.metric-card .trend{margin-top:6px;font-size:11px}
+.chart-box{width:100%;overflow:hidden}
+.chart-legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:6px}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+/* forms */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:#5a6b82;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dfe9f5;border-radius:12px;padding:10px 12px;font-size:13px;outline:none;background:#fff}
+.field textarea{min-height:84px;resize:vertical}
+.primary-btn{background:linear-gradient(135deg,#1677ff,#2f9bff);color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600}
+.ghost-btn{border:1px solid #d6e4f5;border-radius:12px;padding:9px 14px;font-size:13px;color:#36506e;background:#fff}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+/* report page */
+.upload-box{border:1.5px dashed #b7d8ff;background:#f7fbff;border-radius:16px;padding:14px;text-align:center;font-size:13px;color:#5a6b82;margin-bottom:12px}
+.report-item{border:1px solid #eaf1fb;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.report-item.abnormal{background:#fffbe6;border-color:#ffe58f}
+.report-item .ri-head{display:flex;align-items:center;gap:8px;font-size:13px}
+.report-item .ri-head b{font-weight:700}
+.report-item .ri-ref{font-size:11px;color:var(--muted);margin-left:auto}
+.report-item .ri-val{font-size:13px;margin:6px 0 2px;font-weight:700}
+.report-item .ri-desc{font-size:12px;color:#5a6b82;line-height:1.5}
+/* modal */
+.modal-mask{position:fixed;inset:0;background:rgba(15,35,60,.42);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:20px;width:min(420px,100%);padding:18px;box-shadow:0 24px 60px rgba(15,35,60,.25)}
+.modal h3{margin:0 0 4px;font-size:16px}
+/* toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:36px;background:#1f2d3d;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+/* doctor */
+.wide-wrap{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+.doc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.doc-head h2{margin:0;font-size:20px}
+.doc-head .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.doc-layout{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.doc-layout{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(38,90,150,.07);padding:16px}
+.review-item{border:1px solid #eaf1fb;border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.review-item:hover{border-color:#b7d8ff;background:#fafdff}
+.review-item.active{border-color:#1677ff;background:#f3f9ff}
+.review-item .ri-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.review-item .ri-top b{font-size:14px}
+.review-item .ri-desc{font-size:12px;color:#5a6b82;line-height:1.5}
+.status-tag{font-size:11px;border-radius:999px;padding:3px 8px;display:inline-block}
+.status-pending{background:#fff7e6;color:#d46b08;border:1px solid #ffd591}
+.status-done{background:#f6ffed;color:#237804;border:1px solid #b7eb8f}
+.status-high{background:#fff1f0;color:#cf1322;border:1px solid #ffa39e}
+.status-mid{background:#fff7e6;color:#d46b08;border:1px solid #ffd591}
+.status-low{background:#f6ffed;color:#237804;border:1px solid #b7eb8f}
+.kv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 14px;font-size:13px;margin:8px 0 14px}
+.kv-grid .k{color:var(--muted);font-size:12px}
+.kv-grid .v{font-weight:600;margin-top:2px}
+.mini-chat{background:#f7f9fc;border-radius:12px;padding:10px;font-size:12px;line-height:1.7;margin-bottom:10px}
+.mini-chat .u{color:#1677ff}
+.mini-chat .a{color:#36506e}
+/* admin */
+.admin-shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+.admin-side{background:linear-gradient(180deg,#10243e,#17375f);color:#d9e7f7;padding:18px 12px}
+.admin-side h3{font-size:15px;margin:0 0 14px;padding:0 8px;color:#fff}
+.admin-menu-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:#c7d8ee;font-size:13px;margin-bottom:4px}
+.admin-menu-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.admin-menu-item.active{background:linear-gradient(90deg,#1677ff,#2f9bff);color:#fff;font-weight:600}
+.admin-main{padding:20px 24px 40px;background:#f3f7fc;min-width:0}
+.admin-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.admin-top h2{margin:0;font-size:20px}
+.admin-top .who{font-size:12px;color:var(--muted)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+@media (max-width:1000px){.stat-grid{grid-template-columns:repeat(2,1fr)}.admin-shell{grid-template-columns:1fr}.admin-side{display:flex;flex-wrap:wrap;gap:4px}.admin-side h3{width:100%}}
+.stat-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(38,90,150,.06)}
+.stat-card .label{font-size:12px;color:var(--muted)}
+.stat-card .num{font-size:28px;font-weight:800;margin-top:6px}
+.stat-card .delta{font-size:11px;color:var(--ok);margin-top:4px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.table td{padding:10px;border-bottom:1px solid #f2f6fb}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.bar{width:100%;max-width:26px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#69b1ff,#1677ff)}
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+.page-empty{color:var(--muted);font-size:13px;padding:10px 0}
+</style>
+</head>
+<body>
+
+<header class="proto-bar">
+  <div class="brand">健康管理辅助诊疗系统 <small>交互原型 · Mock 数据</small></div>
+  <div class="role-tabs">
+    <button id="role-patient" onclick="setRole('patient')" class="active">患者端</button>
+    <button id="role-doctor" onclick="setRole('doctor')">医生端</button>
+    <button id="role-admin" onclick="setRole('admin')">管理后台</button>
+  </div>
+  <span class="proto-hint">点击卡片/按钮可体验主流程：问诊 → 预诊报告 → 申请复核 → 医生复核</span>
+</header>
+
+<main id="root"></main>
+
+<script>
+// ====================== 状态 ======================
+const state = {
+  role: 'patient',
+  patient: {
+    tab: 'home',
+    sub: null,
+    member: '本人',
+    message: '',
+    consultMode: 'idle', // idle | normal | emergency
+    report: null,
+    reportReady: false,
+    reportInput: '体检报告（示例）：\n空腹血糖 GLU 7.4 mmol/L ↑\n低密度脂蛋白胆固醇 LDL-C 3.9 mmol/L ↑\n白细胞计数 WBC 6.2 ×10^9/L\n血红蛋白 HGB 138 g/L',
+    reportInterpreted: false,
+    kbQuestion: '',
+    kbAnswer: null,
+    metrics: [
+      {label:'血压', val:'128/82', unit:'mmHg', status:'正常', color:'green', trend:'较上周 -4/-2'},
+      {label:'空腹血糖', val:'5.6', unit:'mmol/L', status:'正常', color:'green', trend:'近 7 天平稳'},
+      {label:'体重 / BMI', val:'62.0', unit:'kg · BMI 22.8', status:'正常', color:'green', trend:'目标 60kg'},
+      {label:'静息心率', val:'72', unit:'次/分', status:'正常', color:'green', trend:'规律'}
+    ],
+    addMetricOpen: false,
+    newMetric: {type:'血压', value:'', date:'2026-12-31'},
+    reviewModalOpen: false,
+    reviewForm: {dept:'神经内科', doctor:'张医生', note:''},
+  },
+  doctor: { selectedId: 'RV-1001' },
+  admin: { page: 'dashboard' },
+  toast: ''
+};
+
+let reviews = [
+  {
+    id:'RV-1001', patient:'林知夏', gender:'女', age:28, dept:'神经内科', doctor:'张医生',
+    time:'今天 10:22', status:'待复核', aiLevel:'中', aiDept:'神经内科',
+    symptoms:'最近总是头晕，有点恶心，持续三天；家里有高血压家族史，最近一次血压 145/95。',
+    aiSummary:'可能原因：血压偏高、睡眠不足、颈椎问题；紧急程度：中；建议科室：神经内科；处理建议：连续监测血压、规律作息、3 天内就诊。',
+    decision:'', note:'', reviewedAt:''
+  },
+  {
+    id:'RV-1002', patient:'王建国', gender:'男', age:56, dept:'心血管内科', doctor:'张医生',
+    time:'今天 09:40', status:'待复核', aiLevel:'高', aiDept:'心血管内科',
+    symptoms:'晨起胸闷，血压 150/95，偶有心慌。',
+    aiSummary:'可能原因：高血压控制不佳、心肌缺血待排；紧急程度：高；建议科室：心血管内科；处理建议：尽快就诊，避免剧烈活动。',
+    decision:'', note:'', reviewedAt:''
+  },
+  {
+    id:'RV-0998', patient:'陈小满', gender:'女', age:35, dept:'消化内科', doctor:'张医生',
+    time:'昨天 16:05', status:'已复核', aiLevel:'低', aiDept:'消化内科',
+    symptoms:'胃胀、反酸两天，无发热。',
+    aiSummary:'可能原因：饮食不当、轻度胃炎；紧急程度：低；建议科室：消化内科；处理建议：清淡饮食、观察 3 天。',
+    decision:'同意 AI 预诊', note:'同意 AI 预诊。清淡饮食、少食多餐观察 3 天，如出现剧烈腹痛或黑便及时就诊。', reviewedAt:'昨天 17:20'
+  }
+];
+
+// ====================== 通用 ======================
+function esc(s){return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function toast(msg){
+  state.toast = msg; render();
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>{ state.toast=''; render(); }, 2200);
+}
+function setRole(role){
+  state.role = role; render();
+}
+function levelClass(level){ return level==='高' ? 'status-high' : level==='中' ? 'status-mid' : 'status-low'; }
+
+// ====================== 患者端 ======================
+function ptab(tab){ state.patient.tab = tab; state.patient.sub = null; render(); }
+function psub(sub){ state.patient.sub = sub; render(); }
+function pback(){ state.patient.sub = null; render(); }
+function setMember(m){ state.patient.member = m; render(); }
+
+function runConsultDemo(kind){
+  const p = state.patient;
+  p.reportReady = false;
+  p.consultMode = kind;
+  p.tab = 'consult'; p.sub = null;
+  if(kind === 'normal'){
+    p.report = {
+      title:'预诊建议', level:'中', levelText:'建议近期就诊',
+      summary:'结合你的描述、健康档案（高血压家族史）与近期血压记录（145/95），头晕可能与血压偏高、睡眠不足或颈椎问题有关。',
+      causes:['血压偏高','睡眠不足','颈椎问题'],
+      dept:'神经内科',
+      advice:['连续 3 天早晚监测血压并记录','规律作息，避免熬夜与长时间低头','若头晕加重或出现视物旋转、言语不清，立即就医'],
+      sources:['高血压防治指南（2024）','内科常见症状分诊手册'],
+      disclaimer:'本结果为 AI 健康管理辅助建议，不能替代医生诊断；如有不适请及时就医。'
+    };
+  } else {
+    p.report = {
+      title:'急症警示', level:'高', levelText:'立即就医', emergency:true,
+      summary:'你描述的症状（胸痛、呼吸困难）可能提示严重急症，请立即拨打 120 或前往最近医院急诊，不要等待 AI 回复。',
+      causes:[], dept:'急诊科', advice:['立即拨打 120','保持安静休息，不要自行驾车','如有既往心脏病史请告知急救人员'], sources:[], disclaimer:'此为急症关键词规则触发的安全提示，不构成诊断。'
+    };
+  }
+  render();
+  setTimeout(()=>{ p.reportReady = true; render(); }, 450);
+}
+
+function sendPatientMessage(){
+  const p = state.patient;
+  const txt = (p.message || '').trim();
+  if(!txt) return;
+  p.message = '';
+  p.consultMode = 'normal';
+  p.reportReady = false;
+  p.report = {
+    title:'预诊建议', level:'中', levelText:'建议近期就诊',
+    summary:'根据你描述的症状「' + txt + '」，AI 已进行多轮追问与知识库检索，给出以下预诊建议。',
+    causes:['血压偏高','睡眠不足','颈椎问题'], dept:'神经内科',
+    advice:['连续 3 天早晚监测血压并记录','规律作息，避免熬夜与长时间低头','若症状加重请及时就医'],
+    sources:['高血压防治指南（2024）','内科常见症状分诊手册'],
+    disclaimer:'本结果为 AI 健康管理辅助建议，不能替代医生诊断；如有不适请及时就医。'
+  };
+  render();
+  setTimeout(()=>{ p.reportReady = true; render(); }, 500);
+}
+
+function openReviewModal(){
+  if(!state.patient.report) return;
+  state.patient.reviewModalOpen = true; render();
+}
+function closeReviewModal(){ state.patient.reviewModalOpen = false; render(); }
+function submitReviewApply(){
+  const p = state.patient;
+  const f = p.reviewForm;
+  const report = p.report || {};
+  const id = 'RV-' + (1003 + reviews.length);
+  reviews.unshift({
+    id, patient:'林知夏', gender:'女', age:28, dept:f.dept, doctor:f.doctor, time:'刚刚', status:'待复核',
+    aiLevel: report.level || '中', aiDept: report.dept || f.dept,
+    symptoms:'最近总是头晕，伴随恶心；申请复核补充说明：' + (f.note || '无'),
+    aiSummary: report.summary || '', decision:'', note:'', reviewedAt:''
+  });
+  p.reviewModalOpen = false;
+  p.reviewForm = {dept:'神经内科', doctor:'张医生', note:''};
+  toast('已提交医生复核申请，可在「健康 → 我的复核」查看进度');
+}
+
+function toggleReportInterpret(){
+  state.patient.reportInterpreted = true; render();
+}
+function askKb(q){
+  const questions = {
+    '高血压平时要注意什么？':'高血压日常管理建议：低盐饮食（每日食盐 < 5g）、规律运动、控制体重、戒烟限酒、按时服药并定期监测血压。若血压持续 ≥140/90 mmHg 或伴头痛头晕，请及时就医。',
+    '体检报告里血糖偏高怎么办？':'空腹血糖偏高（≥6.1 mmol/L）提示需要进一步评估。建议复查空腹血糖及糖化血红蛋白，控制精制碳水摄入、增加运动；如空腹血糖 ≥7.0 或伴多饮多尿，请到内分泌科就诊。',
+    '长期熬夜对身体有哪些影响？':'长期熬夜会影响血压、血糖、免疫功能与情绪，建议保证 7~8 小时睡眠、固定作息；若持续失眠或伴心慌头晕，建议到神经内科/睡眠门诊评估。'
+  };
+  state.patient.kbQuestion = q;
+  state.patient.kbAnswer = {
+    q, a: questions[q] || '已基于本地医疗知识库检索相关问题，建议结合个人健康档案进一步判断；如症状持续请及时就医。',
+    sources:['高血压防治指南（2024）','中国居民膳食指南（2022）']
+  };
+  render();
+}
+
+// 指标记录
+function openAddMetric(){ state.patient.addMetricOpen = true; render(); }
+function closeAddMetric(){ state.patient.addMetricOpen = false; render(); }
+function saveMetric(){
+  const m = state.patient.newMetric;
+  if(!m.value) return;
+  const unit = m.type === '血压' ? 'mmHg' : m.type === '空腹血糖' ? 'mmol/L' : m.type === '体重' ? 'kg' : '次/分';
+  state.patient.metrics.unshift({label:m.type, val:m.value, unit:unit, status:'已记录', color:'blue', trend:'刚刚新增'});
+  state.patient.addMetricOpen = false;
+  state.patient.newMetric = {type:'血压', value:'', date:'2026-12-31'};
+  toast('健康指标已记录');
+}
+
+// ====================== 患者端视图 ======================
+function renderPatient(){
+  const p = state.patient;
+  let content = '';
+  if(p.sub) content = renderPatientSub(p.sub);
+  else if(p.tab === 'home') content = renderPatientHome();
+  else if(p.tab === 'consult') content = renderPatientConsult();
+  else if(p.tab === 'metrics') content = renderPatientMetrics();
+  else if(p.tab === 'health') content = renderPatientHealth();
+  else content = renderPatientMine();
+
+  const navItems = [
+    ['home','🏠','首页'],['consult','🩺','AI 问诊'],['metrics','📈','指标'],['health','🧭','健康'],['mine','👤','我的']
+  ];
+  const activeTab = p.sub ? (p.sub==='reviews'||p.sub==='archive'||p.sub==='reminders' ? 'mine' : 'health') : p.tab;
+  return `
+  <div class="patient-wrap">
+    <div class="phone">
+      <div class="screen">${content}</div>
+      <div class="bottom-nav">
+        ${navItems.map(([k,ico,label])=>`<button class="bn-item ${activeTab===k?'active':''}" onclick="ptab('${k}')"><span class="bn-ico">${ico}</span>${label}</button>`).join('')}
+      </div>
+    </div>
+  </div>
+  ${p.reviewModalOpen ? renderReviewModal() : ''}
+  ${p.addMetricOpen ? renderAddMetricModal() : ''}
+  `;
+}
+
+function renderPatientHome(){
+  return `
+  <div class="p-header">
+    <div class="avatar">💙</div>
+    <div><h1>健康助手</h1><div class="sub">在线 · 全科健康伴侣</div></div>
+    <div class="elder-toggle">长辈模式 <span class="switch"></span></div>
+  </div>
+
+  <div class="card hero">
+    <div class="hero-top">
+      <div style="font-size:13px;font-weight:700">今日健康概览 <span class="dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fa8c16;margin-right:4px"></span></div>
+      <span class="tiny muted" onclick="ptab('metrics')" style="cursor:pointer">查看趋势 &gt;</span>
+    </div>
+    <div class="hero-score">
+      <div>
+        <div class="score-num">85<span style="font-size:14px;font-weight:500;color:#7a8aa0"> 分</span></div>
+        <div class="tiny muted" style="margin-top:4px">状态良好 · 今天也要照顾好自己</div>
+      </div>
+      <div class="score-ring"><span>85%</span></div>
+    </div>
+    <div class="pill-row">
+      <span class="pill orange">血压 128/82</span>
+      <span class="pill blue">睡眠 7.2h</span>
+      <span class="pill cyan">步数 6,420</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <button class="entry" onclick="ptab('consult')">
+      <div class="ico bg-purple">🩺</div>
+      <b>症状预问诊</b><small>多轮追问 + 智能分诊</small>
+    </button>
+    <button class="entry" onclick="psub('report')">
+      <div class="ico bg-cyan">📋</div>
+      <b>体检报告解读</b><small>异常指标逐项分析</small>
+    </button>
+    <button class="entry" onclick="psub('archive')">
+      <div class="ico bg-blue">🗂️</div>
+      <b>健康档案</b><small>既往史 · 家庭成员</small>
+    </button>
+    <button class="entry" onclick="ptab('metrics')">
+      <div class="ico bg-orange">📈</div>
+      <b>健康指标</b><small>记录 · 趋势 · 预警</small>
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">可以这样问我 <span class="more" onclick="ptab('consult')" style="cursor:pointer">进入 AI 诊室 &gt;</span></div>
+    <div class="chips">
+      ${['最近总是头晕是怎么回事？','体检报告里血糖偏高怎么办？','高血压平时要注意什么？'].map(q=>`<button class="chip" onclick="askFromHome('${q}')">${q}</button>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">快捷入口 <span class="more" onclick="psub('reviews')" style="cursor:pointer">我的复核 &gt;</span></div>
+    <div class="list-item" onclick="psub('kb')" style="cursor:pointer"><div class="ico bg-blue" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center">📚</div><div class="grow"><b>健康知识问答（带引用来源）</b><small>基于本地医疗知识库 RAG</small></div><span class="muted">›</span></div>
+    <div class="list-item" onclick="psub('articles')" style="cursor:pointer"><div class="ico bg-cyan" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center">📰</div><div class="grow"><b>健康科普</b><small>文章 · 分类 · 搜索</small></div><span class="muted">›</span></div>
+    <div class="list-item" onclick="psub('reminders')" style="cursor:pointer"><div class="ico bg-orange" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center">⏰</div><div class="grow"><b>用药与复诊提醒</b><small>1 条今日待办</small></div><span class="muted">›</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">最近问诊</div>
+    <div class="list-item" onclick="ptab('consult')" style="cursor:pointer">
+      <div class="grow"><b>头晕三天，伴恶心</b><small>今天 10:22 · 预诊：建议近期就诊 · 建议科室 神经内科</small></div>
+      <span class="pill orange">待复核</span>
+    </div>
+  </div>`;
+}
+function askFromHome(q){ state.patient.message = ''; runConsultDemo('normal'); }
+
+function renderPatientConsult(){
+  const p = state.patient;
+  let messages = '';
+  const normal = p.consultMode === 'normal';
+  const emergency = p.consultMode === 'emergency';
+  if(p.consultMode === 'idle'){
+    messages = `
+      <div class="msg"><div class="m-avatar">AI</div><div class="bubble">你好，我是健康问诊助手 👋<br/>可以描述你的不适（例如：头晕、胃胀、咳嗽发烧…），我会分几轮追问，再给出预诊建议。</div></div>
+      <div class="msg"><div class="m-avatar">AI</div><div class="bubble">为了演示主流程，点下面按钮快速体验：</div></div>
+      <div class="demo-row">
+        <button class="demo-btn" onclick="runConsultDemo('normal')">▶ 普通问诊示例（生成预诊报告）</button>
+        <button class="demo-btn danger" onclick="runConsultDemo('emergency')">▶ 急症兜底示例（胸痛/呼吸困难）</button>
+      </div>`;
+  } else if(normal){
+    messages = `
+      <div class="msg user"><div class="m-avatar">我</div><div class="bubble">最近总是头晕，还有点恶心，已经三天了。</div></div>
+      <div class="msg"><div class="m-avatar">AI</div><div class="bubble">了解。为了更准确判断，想再确认几点：\n① 平时血压大概多少？\n② 有没有耳鸣或看东西旋转？\n③ 最近睡眠和颈椎情况如何？</div></div>
+      <div class="msg user"><div class="m-avatar">我</div><div class="bubble">家里有高血压史，最近量过一次 145/95；睡眠不太好，最近常低头看手机。</div></div>
+      <div class="msg"><div class="m-avatar">AI</div><div class="bubble">${p.reportReady ? '已结合你的档案、近期指标和知识库，生成预诊建议：' : '正在检索知识库并生成预诊建议…'}</div></div>
+      ${p.reportReady ? renderReportCard(p.report) : ''}`;
+  } else if(emergency){
+    messages = `
+      <div class="msg user"><div class="m-avatar">我</div><div class="bubble">胸痛，呼吸困难</div></div>
+      ${p.reportReady ? renderReportCard(p.report) : `<div class="msg"><div class="m-avatar">AI</div><div class="bubble">正在识别急症风险…</div></div>`}`;
+  }
+
+  return `
+  <div class="p-header">
+    <div class="avatar">🩺</div>
+    <div><h1>AI 诊室</h1><div class="sub">多轮追问 · 工具调用 · 知识库检索 · 引用溯源</div></div>
+    <button class="ghost-btn" style="margin-left:auto;padding:6px 10px;font-size:12px" onclick="state.patient.consultMode='idle';state.patient.report=null;state.patient.reportReady=false;render()">新对话</button>
+  </div>
+  <div class="consult-wrap">${messages}</div>
+  <div class="consult-input">
+    <input placeholder="描述你的症状…" value="${esc(p.message)}" oninput="state.patient.message=this.value" onkeydown="if(event.key==='Enter')sendPatientMessage()" />
+    <button class="send-btn" onclick="sendPatientMessage()">➤</button>
+  </div>`;
+}
+
+function renderReportCard(r){
+  if(!r) return '';
+  if(r.emergency){
+    return `
+    <div class="card report-card emergency">
+      <div class="report-head"><span style="font-size:18px">⚠️</span><b>${r.title}</b><span class="status status-high">${r.levelText}</span></div>
+      <div class="summary-box" style="background:#fff">${esc(r.summary)}</div>
+      <div class="r-section">立即行动</div>
+      <ul class="r-list">${r.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+      <div class="btn-row" style="margin-top:10px"><button class="primary-btn" style="background:#cf1322">📞 拨打 120</button></div>
+      <div class="disclaimer">${esc(r.disclaimer)}</div>
+    </div>`;
+  }
+  return `
+  <div class="card report-card">
+    <div class="report-head"><span style="font-size:18px">🩺</span><b>${r.title}</b><span class="status status-mid">${r.levelText}</span></div>
+    <div class="summary-box">${esc(r.summary)}</div>
+    <div class="r-section">可能原因</div>
+    <div class="dot-tags">${r.causes.map(c=>`<span class="pill gray">${esc(c)}</span>`).join('')}</div>
+    <div class="r-section">建议科室</div>
+    <span class="dept-pill">${esc(r.dept)}</span>
+    <div class="r-section">处理建议</div>
+    <ul class="r-list">${r.advice.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+    <div class="r-section">参考来源</div>
+    <div class="source-row">${r.sources.map((s,i)=>`<span class="source-tag">[${i+1}] ${esc(s)}</span>`).join('')}</div>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="primary-btn" onclick="openReviewModal()">申请医生复核</button>
+      <button class="ghost-btn" onclick="psub('kb')">查看知识库原文</button>
+    </div>
+    <div class="disclaimer">${esc(r.disclaimer)}</div>
+  </div>`;
+}
+
+function renderReviewModal(){
+  const f = state.patient.reviewForm;
+  return `
+  <div class="modal-mask" onclick="if(event.target===this)closeReviewModal()">
+    <div class="modal">
+      <h3>申请医生复核</h3>
+      <div class="tiny muted" style="margin-bottom:12px">医生将查看你的健康档案、近期指标与本次问诊记录，给出复核意见。</div>
+      <div class="field"><label>选择科室</label>
+        <select onchange="state.patient.reviewForm.dept=this.value"><option ${f.dept==='神经内科'?'selected':''}>神经内科</option><option ${f.dept==='心血管内科'?'selected':''}>心血管内科</option><option ${f.dept==='消化内科'?'selected':''}>消化内科</option></select>
+      </div>
+      <div class="field"><label>选择医生</label>
+        <select onchange="state.patient.reviewForm.doctor=this.value"><option>张医生（神经内科 · 主任医师）</option><option>李医生（心血管内科 · 副主任医师）</option></select>
+      </div>
+      <div class="field"><label>补充说明（可选）</label><textarea placeholder="例如：想确认是否需要立刻就医" oninput="state.patient.reviewForm.note=this.value">${esc(f.note)}</textarea></div>
+      <div class="btn-row" style="justify-content:flex-end"><button class="ghost-btn" onclick="closeReviewModal()">取消</button><button class="primary-btn" onclick="submitReviewApply()">提交复核申请</button></div>
+    </div>
+  </div>`;
+}
+
+function renderPatientMetrics(){
+  const p = state.patient;
+  return `
+  <div class="p-header">
+    <div><h1>健康指标</h1><div class="sub">记录 · 趋势 · 异常提示</div></div>
+    <button class="primary-btn" style="margin-left:auto;padding:8px 12px" onclick="openAddMetric()">＋ 记录</button>
+  </div>
+  <div class="metric-grid">
+    ${p.metrics.map(m=>`
+      <div class="metric-card">
+        <div class="label">${esc(m.label)}</div>
+        <div class="val">${esc(m.val)}<small>${esc(m.unit)}</small></div>
+        <div class="trend"><span class="pill ${m.color==='green'?'green':m.color==='blue'?'blue':'orange'}" style="padding:2px 7px;font-size:11px">${esc(m.status)}</span> <span class="muted">${esc(m.trend)}</span></div>
+      </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">近 7 日血压趋势 <span class="more">参考 90-140 / 60-90 mmHg</span></div>
+    <div class="chart-box">
+      <svg viewBox="0 0 360 150" width="100%" height="150" xmlns="http://www.w3.org/2000/svg">
+        <line x1="28" y1="20" x2="28" y2="120" stroke="#e6eef8"/>
+        <line x1="28" y1="120" x2="350" y2="120" stroke="#e6eef8"/>
+        <line x1="28" y1="70" x2="350" y2="70" stroke="#eaf1fb" stroke-dasharray="4 4"/>
+        <text x="2" y="24" font-size="9" fill="#9aa9bc">145</text>
+        <text x="6" y="74" font-size="9" fill="#9aa9bc">125</text>
+        <text x="6" y="124" font-size="9" fill="#9aa9bc">105</text>
+        <polyline fill="none" stroke="#1677ff" stroke-width="2.5" points="42,58 90,48 138,66 186,42 234,54 282,74 330,60"/>
+        <polyline fill="none" stroke="#36cfc9" stroke-width="2" stroke-dasharray="4 3" points="42,84 90,80 138,92 186,76 234,86 282,92 330,86"/>
+        ${[42,90,138,186,234,282,330].map((x,i)=>`<circle cx="${x}" cy="${[58,48,66,42,54,74,60][i]}" r="3" fill="#1677ff"/>`).join('')}
+        ${['12/25','12/26','12/27','12/28','12/29','12/30','12/31'].map((d,i)=>`<text x="${[42,90,138,186,234,282,330][i]-14}" y="136" font-size="8.5" fill="#9aa9bc">${d}</text>`).join('')}
+      </svg>
+    </div>
+    <div class="chart-legend"><span><span class="legend-dot" style="background:#1677ff"></span>收缩压</span><span><span class="legend-dot" style="background:#36cfc9"></span>舒张压</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">最近记录</div>
+    ${[['今天 08:10','血压 128/82 mmHg','正常','green'],['昨天 20:30','睡眠 7.2 小时','正常','green'],['12-29 07:50','空腹血糖 5.6 mmol/L','正常','green']].map(([t,v,s,c])=>`
+      <div class="list-item"><div class="grow"><b>${v}</b><small>${t}</small></div><span class="pill ${c}">${s}</span></div>`).join('')}
+  </div>`;
+}
+
+function renderAddMetricModal(){
+  const m = state.patient.newMetric;
+  return `
+  <div class="modal-mask" onclick="if(event.target===this)closeAddMetric()"><div class="modal">
+    <h3>记录健康指标</h3>
+    <div class="field"><label>指标类型</label><select onchange="state.patient.newMetric.type=this.value">${['血压','空腹血糖','体重','心率'].map(t=>`<option ${m.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="field"><label>数值</label><input placeholder="如 128/82" value="${esc(m.value)}" oninput="state.patient.newMetric.value=this.value"/></div>
+    <div class="field"><label>日期</label><input type="date" value="${m.date}" oninput="state.patient.newMetric.date=this.value"/></div>
+    <div class="btn-row" style="justify-content:flex-end"><button class="ghost-btn" onclick="closeAddMetric()">取消</button><button class="primary-btn" onclick="saveMetric()">保存</button></div>
+  </div></div>`;
+}
+
+function renderPatientHealth(){
+  return `
+  <div class="p-header"><div><h1>健康中心</h1><div class="sub">档案 · 报告 · 知识 · 提醒</div></div></div>
+  <div class="grid2">
+    <button class="entry" onclick="psub('archive')"><div class="ico bg-blue">🗂️</div><b>健康档案</b><small>个人与家庭成员档案</small></button>
+    <button class="entry" onclick="psub('report')"><div class="ico bg-cyan">📋</div><b>体检报告解读</b><small>逐项指标解读</small></button>
+    <button class="entry" onclick="psub('kb')"><div class="ico bg-purple">📚</div><b>知识库问答</b><small>RAG + 引用来源</small></button>
+    <button class="entry" onclick="psub('articles')"><div class="ico bg-orange">📰</div><b>健康科普</b><small>文章 · 分类 · 搜索</small></button>
+    <button class="entry" onclick="psub('reminders')"><div class="ico bg-blue">⏰</div><b>用药与复诊提醒</b><small>慢病管理与提醒</small></button>
+    <button class="entry" onclick="psub('reviews')"><div class="ico bg-cyan">👩‍⚕️</div><b>我的复核</b><small>申请医生复核与结果</small></button>
+  </div>
+  <div class="card">
+    <div class="card-title">今日健康小目标</div>
+    <div class="list-item"><div class="grow"><b>喝水 2000ml</b><small>已完成 1200ml</small></div><span class="pill green">进行中</span></div>
+    <div class="list-item"><div class="grow"><b>晚上 11 点前睡觉</b><small>连续 3 天达成</small></div><span class="pill green">已达标</span></div>
+  </div>`;
+}
+
+function renderPatientArchive(){
+  const member = state.patient.member;
+  const datasets = {
+    '本人': {name:'林知夏', gender:'女', age:'28 岁', height:'165 cm', weight:'62 kg', blood:'O 型', history:'无重大既往史', allergy:'青霉素过敏', family:'高血压家族史', chronic:'无'},
+    '父亲': {name:'林建国', gender:'男', age:'56 岁', height:'172 cm', weight:'78 kg', blood:'A 型', history:'高血压 5 年', allergy:'无', family:'高血压家族史', chronic:'高血压（服药中）'},
+    '母亲': {name:'周慧', gender:'女', age:'54 岁', height:'160 cm', weight:'58 kg', blood:'B 型', history:'无', allergy:'无', family:'无', chronic:'无'}
+  };
+  const d = datasets[member];
+  return `
+  <div class="p-header"><button class="back-btn" onclick="pback()">‹</button><div><h1>健康档案</h1><div class="sub">切换家庭成员查看/编辑</div></div></div>
+  <div class="card">
+    <div class="pill-row" style="margin-bottom:10px">
+      ${Object.keys(datasets).map(m=>`<button class="pill ${member===m?'blue':'gray'}" onclick="setMember('${m}')">${m==='本人'?'本人（'+datasets['本人'].name+'）':m}</button>`).join('')}
+    </div>
+    <div class="kv-grid">
+      <div><div class="k">姓名</div><div class="v">${d.name}</div></div>
+      <div><div class="k">性别 / 年龄</div><div class="v">${d.gender} · ${d.age}</div></div>
+      <div><div class="k">身高 / 体重</div><div class="v">${d.height} · ${d.weight}</div></div>
+      <div><div class="k">血型</div><div class="v">${d.blood}</div></div>
+      <div><div class="k">既往史</div><div class="v">${d.history}</div></div>
+      <div><div class="k">过敏史</div><div class="v">${d.allergy}</div></div>
+      <div><div class="k">家族史</div><div class="v">${d.family}</div></div>
+      <div><div class="k">慢病史</div><div class="v">${d.chronic}</div></div>
+    </div>
+    <div class="btn-row"><button class="primary-btn" onclick="toast('原型演示：档案已保存（模拟）')">编辑档案</button><button class="ghost-btn" onclick="toast('原型演示：可添加家庭成员（模拟）')">＋ 添加家庭成员</button></div>
+  </div>
+  <div class="card"><div class="card-title">档案作用</div><div class="tiny muted" style="line-height:1.7">问诊 Agent 会调用「查询健康档案/近期指标」工具，参考你的既往史、过敏史与最近指标，让预诊建议更贴合你。</div></div>`;
+}
+
+function renderPatientReport(){
+  return `
+  <div class="p-header"><button class="back-btn" onclick="pback()">‹</button><div><h1>体检报告解读</h1><div class="sub">AI 逐项解读 · 异常标注 · 复查建议</div></div></div>
+  <div class="card">
+    <div class="card-title">粘贴体检报告文本</div>
+    <div class="field"><textarea style="min-height:110px" oninput="state.patient.reportInput=this.value">${esc(state.patient.reportInput)}</textarea></div>
+    <div class="btn-row"><button class="primary-btn" onclick="toggleReportInterpret()">开始解读</button><span class="pill gray">或上传报告图片（P2）</span></div>
+  </div>
+  ${state.patient.reportInterpreted ? `
+  <div class="card">
+    <div class="report-head"><span style="font-size:18px">📋</span><b>检验报告解读</b><span class="status status-mid" style="margin-left:auto">2 项异常</span></div>
+    <div class="summary-box">4 项指标中 2 项异常：血糖偏高、低密度脂蛋白偏高，建议到内分泌科复查。</div>
+    <div class="report-item abnormal">
+      <div class="ri-head"><b>空腹血糖 GLU</b><span class="ri-ref">参考 3.9-6.1 mmol/L</span></div>
+      <div class="ri-val" style="color:#d46b08">7.4 mmol/L <span class="pill orange">↑ 偏高</span></div>
+      <div class="ri-desc">空腹血糖偏高，需排查糖尿病或糖耐量异常，建议复查空腹血糖与糖化血红蛋白。</div>
+    </div>
+    <div class="report-item abnormal">
+      <div class="ri-head"><b>低密度脂蛋白胆固醇 LDL-C</b><span class="ri-ref">参考 &lt; 3.4 mmol/L</span></div>
+      <div class="ri-val" style="color:#d46b08">3.9 mmol/L <span class="pill orange">↑ 偏高</span></div>
+      <div class="ri-desc">心血管风险因素之一，建议控制饮食、增加运动并复查。</div>
+    </div>
+    <div class="report-item">
+      <div class="ri-head"><b>白细胞计数 WBC</b><span class="ri-ref">参考 3.5-9.5 ×10^9/L</span></div>
+      <div class="ri-val">6.2 ×10^9/L <span class="pill green">✓ 正常</span></div>
+    </div>
+    <div class="report-item">
+      <div class="ri-head"><b>血红蛋白 HGB</b><span class="ri-ref">参考 130-175 g/L</span></div>
+      <div class="ri-val">138 g/L <span class="pill green">✓ 正常</span></div>
+    </div>
+    <div class="disclaimer">AI 解读仅供参考，请结合临床医生面诊意见。</div>
+  </div>` : ''}`;
+}
+
+function renderPatientKb(){
+  const qs = ['高血压平时要注意什么？','体检报告里血糖偏高怎么办？','长期熬夜对身体有哪些影响？'];
+  const kb = state.patient.kbAnswer;
+  return `
+  <div class="p-header"><button class="back-btn" onclick="pback()">‹</button><div><h1>健康知识问答</h1><div class="sub">RAG 检索知识库 · 回答附引用来源</div></div></div>
+  <div class="card">
+    <div class="field"><input placeholder="输入你的健康问题…" value="${esc(state.patient.kbQuestion)}" oninput="state.patient.kbQuestion=this.value" onkeydown="if(event.key==='Enter')askKb(this.value)"/></div>
+    <div class="chips" style="margin-bottom:8px">${qs.map(q=>`<button class="chip" onclick="askKb('${q}')">${q}</button>`).join('')}</div>
+    <button class="primary-btn" onclick="askKb(state.patient.kbQuestion || '高血压平时要注意什么？')">提问</button>
+  </div>
+  ${kb ? `
+  <div class="card">
+    <div class="card-title">回答</div>
+    <div style="font-size:13px;line-height:1.7">${esc(kb.a)}</div>
+    <div class="r-section">引用来源</div>
+    <div class="source-row">${kb.sources.map((s,i)=>`<span class="source-tag">[${i+1}] ${esc(s)}</span>`).join('')}</div>
+    <div class="disclaimer">回答基于本地医疗知识库检索生成，仅供参考，不能替代医生诊断。</div>
+  </div>` : ''}`;
+}
+
+function renderPatientArticles(){
+  const articles = [
+    ['高血压患者的日常饮食清单','慢病管理','少盐少油、多吃蔬果；每日食盐不超过 5g。'],
+    ['体检报告常见异常指标速查','体检科普','血糖、血脂、尿酸…一次看懂常见箭头。'],
+    ['换季感冒如何区分普通感冒与流感','常见病','发热程度、全身症状与就医时机。'],
+    ['久坐办公族的颈椎放松指南','健康生活','每 45 分钟起身活动，调整屏幕高度。']
+  ];
+  return `
+  <div class="p-header"><button class="back-btn" onclick="pback()">‹</button><div><h1>健康科普</h1><div class="sub">文章 · 分类 · 搜索</div></div></div>
+  <div class="card"><input placeholder="搜索健康文章…" style="width:100%;border:1px solid #dfe9f5;border-radius:12px;padding:10px 12px;font-size:13px"/></div>
+  <div class="pill-row" style="margin-bottom:12px">${['全部','慢病管理','体检科普','常见病','健康生活'].map((c,i)=>`<span class="pill ${i===0?'blue':'gray'}">${c}</span>`).join('')}</div>
+  ${articles.map(([t,c,d])=>`<div class="card" style="padding:12px"><div class="tiny muted" style="margin-bottom:4px">${c}</div><b style="font-size:14px">${t}</b><div class="tiny muted" style="margin-top:6px;line-height:1.6">${d}</div></div>`).join('')}`;
+}
+
+function renderPatientReminders(){
+  return `
+  <div class="p-header"><button class="back-btn" onclick="pback()">‹</button><div><h1>慢病管理 / 提醒</h1><div class="sub">用药提醒 · 复诊提醒 · 指标目标</div></div></div>
+  <div class="card">
+    <div class="card-title">今日提醒 <span class="more">P1</span></div>
+    <div class="list-item"><div class="grow"><b>测量血压</b><small>每天早上 08:00 · 连续监测 7 天</small></div><span class="pill orange">待完成</span></div>
+    <div class="list-item"><div class="grow"><b>复诊提醒</b><small>2027-01-05 神经内科复诊</small></div><span class="pill blue">已设置</span></div>
+  </div>
+  <div class="card"><div class="card-title">慢病管理计划</div><div class="tiny muted" style="line-height:1.7">高血压管理计划（示例）：目标血压 &lt; 140/90 mmHg；每日食盐 &lt; 5g；每周运动 150 分钟；按时服药并记录血压。</div></div>`;
+}
+
+function renderPatientReviews(){
+  const mine = reviews.filter(r=>r.patient === '林知夏');
+  return `
+  <div class="p-header"><button class="back-btn" onclick="pback()">‹</button><div><h1>我的复核</h1><div class="sub">申请医生复核与复核结果</div></div></div>
+  ${mine.length === 0 ? `<div class="card tiny muted">暂无复核申请。可在 AI 诊室的预诊报告卡片中点击「申请医生复核」。</div>` : mine.map(r=>`
+    <div class="card">
+      <div class="report-head"><b>${r.id}</b><span class="status ${r.status==='待复核'?'status-pending':'status-done'}" style="margin-left:auto">${r.status}</span></div>
+      <div class="tiny muted" style="line-height:1.7">${esc(r.symptoms)}</div>
+      <div class="r-section">申请科室 / 医生</div>
+      <div class="tiny">${r.dept} · ${r.doctor} · ${r.time}</div>
+      ${r.status==='已复核' ? `<div class="r-section">医生复核意见</div><div class="summary-box" style="margin-bottom:0">${esc(r.note || r.decision)}</div>` : `<div class="tiny muted" style="margin-top:8px">等待医生复核…</div>`}
+    </div>`).join('')}`;
+}
+
+function renderPatientMine(){
+  const p = state.patient;
+  return `
+  <div class="p-header"><div class="avatar">👩</div><div><h1>${esc(p.member==='本人'?'林知夏':p.member)}</h1><div class="sub">${p.member==='本人'?'普通用户 · 健康档案已完善':'家庭成员档案'}</div></div></div>
+  <div class="card">
+    <div class="list-item" onclick="psub('archive')" style="cursor:pointer"><div class="grow"><b>健康档案与家庭成员</b><small>查看/编辑 本人、父亲、母亲</small></div><span class="muted">›</span></div>
+    <div class="list-item" onclick="psub('reviews')" style="cursor:pointer"><div class="grow"><b>我的医生复核</b><small>申请记录与医生复核意见</small></div><span class="muted">›</span></div>
+    <div class="list-item" onclick="ptab('consult')" style="cursor:pointer"><div class="grow"><b>问诊历史</b><small>AI 问诊会话与预诊报告</small></div><span class="muted">›</span></div>
+    <div class="list-item" onclick="psub('reminders')" style="cursor:pointer"><div class="grow"><b>用药与复诊提醒</b><small>慢病管理计划</small></div><span class="muted">›</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">设置</div>
+    <div class="list-item"><div class="grow"><b>长辈模式（大字/语音）</b><small>P2 适老化</small></div><span class="pill gray">关闭</span></div>
+    <div class="list-item"><div class="grow"><b>语音输入</b><small>P2</small></div><span class="pill gray">关闭</span></div>
+    <div class="list-item"><div class="grow"><b>退出登录</b><small>原型演示占位</small></div><span class="muted">›</span></div>
+  </div>`;
+}
+
+// 子页面路由
+function renderPatientSub(sub){
+  if(sub === 'archive') return renderPatientArchive();
+  if(sub === 'report') return renderPatientReport();
+  if(sub === 'kb') return renderPatientKb();
+  if(sub === 'articles') return renderPatientArticles();
+  if(sub === 'reminders') return renderPatientReminders();
+  if(sub === 'reviews') return renderPatientReviews();
+  return '';
+}
+
+// ====================== 医生端 ======================
+function selectReview(id){ state.doctor.selectedId = id; render(); }
+
+function submitDoctorReview(){
+  const cur = reviews.find(r=>r.id === state.doctor.selectedId);
+  if(!cur) return;
+  const decision = document.querySelector('input[name="decision"]:checked');
+  const level = document.getElementById('doc-level');
+  const note = document.getElementById('doc-note');
+  if(!decision){ toast('请选择复核结论'); return; }
+  cur.decision = decision.value;
+  cur.note = (note && note.value) || (decision.value === '同意 AI 预诊' ? '同意 AI 预诊建议。' : decision.value);
+  if(level) cur.aiLevel = level.value;
+  cur.status = '已复核';
+  cur.reviewedAt = '刚刚';
+  toast('复核意见已提交，患者端可见');
+}
+
+function renderDoctor(){
+  const selected = reviews.find(r=>r.id === state.doctor.selectedId) || reviews[0];
+  const pending = reviews.filter(r=>r.status === '待复核');
+  const done = reviews.filter(r=>r.status === '已复核');
+  return `
+  <div class="wide-wrap">
+    <div class="doc-head">
+      <div><h2>医生复核工作台</h2><div class="sub">张医生 · 神经内科 · 主任医师 — 只做 AI 预诊的异步复核（不做在线问诊/排班/处方）</div></div>
+      <span class="pill blue">待复核 ${pending.length} 条 · 已复核 ${done.length} 条</span>
+    </div>
+    <div class="doc-layout">
+      <div class="panel">
+        <div class="card-title" style="margin-bottom:10px">待复核 <span class="more">${pending.length}</span></div>
+        ${pending.length === 0 ? '<div class="page-empty">暂无待复核申请</div>' : pending.map(r=>`
+          <div class="review-item ${selected && selected.id===r.id?'active':''}" onclick="selectReview('${r.id}')">
+            <div class="ri-top"><b>${esc(r.patient)}</b><span class="status-tag ${levelClass(r.aiLevel)}">AI 紧急度：${r.aiLevel}</span><span class="tiny muted" style="margin-left:auto">${r.time}</span></div>
+            <div class="ri-desc">${esc(r.symptoms)}</div>
+          </div>`).join('')}
+        <div class="card-title" style="margin-top:14px;margin-bottom:10px">已复核 <span class="more">${done.length}</span></div>
+        ${done.map(r=>`
+          <div class="review-item ${selected && selected.id===r.id?'active':''}" onclick="selectReview('${r.id}')">
+            <div class="ri-top"><b>${esc(r.patient)}</b><span class="status-tag status-done">已复核</span><span class="tiny muted" style="margin-left:auto">${r.time}</span></div>
+            <div class="ri-desc">${esc(r.decision || '已填写复核意见')}</div>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        ${selected ? `
+          <div class="doc-head" style="margin-bottom:10px">
+            <div><h2 style="font-size:18px">${esc(selected.patient)} · ${selected.gender} / ${selected.age}岁</h2><div class="sub">申请科室：${selected.dept} · ${selected.id} · ${selected.time}</div></div>
+            <span class="status-tag ${selected.status==='待复核'?'status-pending':'status-done'}">${selected.status}</span>
+          </div>
+          <div class="kv-grid" style="margin-bottom:10px">
+            <div><div class="k">患者档案</div><div class="v">高血压家族史 · 青霉素过敏</div></div>
+            <div><div class="k">近期指标</div><div class="v">血压 145/95 · 血糖 5.6</div></div>
+          </div>
+          <div class="card-title" style="font-size:13px">AI 预诊报告</div>
+          <div class="card" style="box-shadow:none;border:1px solid #eaf1fb;padding:12px;margin-bottom:12px">
+            <div class="report-head"><b style="font-size:14px">预诊建议</b><span class="status status-mid" style="margin-left:auto">${selected.aiLevel === '高' ? '建议尽快就医' : selected.aiLevel === '中' ? '建议近期就诊' : '可先观察'}</span></div>
+            <div class="summary-box" style="font-size:12px">${esc(selected.aiSummary)}</div>
+            <div class="tiny muted">参考来源：[1] 高血压防治指南（2024） [2] 内科常见症状分诊手册</div>
+          </div>
+          <div class="card-title" style="font-size:13px">问诊记录</div>
+          <div class="mini-chat">
+            <div class="u">患者：${esc(selected.symptoms)}</div>
+            <div class="a">AI：已追问病史、持续时间、伴随症状；结合患者档案与近期指标，生成预诊建议。</div>
+          </div>
+          ${selected.status === '已复核' ? `
+            <div class="card-title" style="font-size:13px">复核意见（已提交）</div>
+            <div class="summary-box" style="margin-bottom:0">${esc(selected.decision)}：${esc(selected.note)}</div>
+          ` : `
+          <div class="card-title" style="font-size:13px">填写复核意见</div>
+          <div class="field"><label>复核结论</label>
+            <div class="pill-row">
+              <label class="pill gray" style="cursor:pointer"><input type="radio" name="decision" value="同意 AI 预诊" checked style="margin-right:4px"/>同意 AI 预诊</label>
+              <label class="pill gray" style="cursor:pointer"><input type="radio" name="decision" value="部分修正" style="margin-right:4px"/>部分修正</label>
+              <label class="pill gray" style="cursor:pointer"><input type="radio" name="decision" value="建议线下就诊" style="margin-right:4px"/>建议线下就诊</label>
+            </div>
+          </div>
+          <div class="field"><label>紧急程度调整</label>
+            <select id="doc-level"><option value="低">低</option><option value="中" selected>中</option><option value="高">高</option></select>
+          </div>
+          <div class="field"><label>补充建议</label><textarea id="doc-note" placeholder="填写给患者的复核建议…"></textarea></div>
+          <button class="primary-btn" onclick="submitDoctorReview()">提交复核意见</button>
+          `}
+        ` : `<div class="page-empty">请选择左侧的复核申请</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ====================== 管理后台 ======================
+const ADMIN_PAGES = [
+  ['dashboard','📊','数据看板'],['users','👥','用户管理'],['departments','🏥','科室字典'],['doctors','🩺','医生管理'],
+  ['consultations','💬','问诊记录'],['kb','📚','知识库管理'],['articles','📰','文章管理'],['ai','⚙️','AI 配置'],['logs','📝','操作日志']
+];
+function adminGo(page){ state.admin.page = page; render(); }
+
+function renderAdmin(){
+  const page = state.admin.page;
+  return `
+  <div class="admin-shell">
+    <aside class="admin-side">
+      <h3>管理后台</h3>
+      ${ADMIN_PAGES.map(([k,ico,label])=>`<button class="admin-menu-item ${page===k?'active':''}" onclick="adminGo('${k}')"><span>${ico}</span>${label}</button>`).join('')}
+    </aside>
+    <div class="admin-main">
+      <div class="admin-top"><h2>${ADMIN_PAGES.find(p=>p[0]===page)[2]}</h2><span class="who">管理员 admin · 平台运营</span></div>
+      ${renderAdminPage(page)}
+    </div>
+  </div>`;
+}
+
+function renderAdminPage(page){
+  if(page === 'dashboard') return `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">注册用户</div><div class="num">1,286</div><div class="delta">↑ 12 本周新增</div></div>
+      <div class="stat-card"><div class="label">今日问诊会话</div><div class="num">86</div><div class="delta">↑ 8% 较昨日</div></div>
+      <div class="stat-card"><div class="label">待医生复核</div><div class="num">${reviews.filter(r=>r.status==='待复核').length}</div><div class="delta" style="color:#d46b08">需及时处理</div></div>
+      <div class="stat-card"><div class="label">AI 调用 / Token</div><div class="num">2,340</div><div class="delta">约 128k tokens</div></div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="card-title">近 7 日问诊量</div>
+        <div class="bars">
+          ${[42,58,50,72,65,80,86].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${Math.round(v/86*100)}%"></div>${['12/25','12/26','12/27','12/28','12/29','12/30','12/31'][i]}</div>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="card-title">常见建议科室分布</div>
+        ${[['神经内科',32],['心血管内科',26],['消化内科',18],['呼吸内科',14],['其他',10]].map(([d,v])=>`<div class="list-item"><div class="grow"><b>${d}</b></div><span class="pill blue">${v}%</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="card-title">最近问诊</div>
+      <table class="table"><thead><tr><th>用户</th><th>主诉摘要</th><th>AI 紧急程度</th><th>建议科室</th><th>复核状态</th><th>时间</th></tr></thead><tbody>
+        ${reviews.slice(0,4).map(r=>`<tr><td>${esc(r.patient)}</td><td>${esc(r.symptoms).slice(0,24)}…</td><td><span class="status-tag ${levelClass(r.aiLevel)}">${r.aiLevel}</span></td><td>${r.aiDept}</td><td><span class="status-tag ${r.status==='待复核'?'status-pending':'status-done'}">${r.status}</span></td><td>${r.time}</td></tr>`).join('')}
+      </tbody></table>
+    </div>`;
+
+  if(page === 'users') return adminTable('用户列表','＋ 新增用户',
+    ['姓名','手机号','角色','注册时间','状态','操作'],
+    [['林知夏','138****2201','用户','2026-12-20','正常'],['王建国','139****7788','用户','2026-12-18','正常'],['陈小满','137****0921','用户','2026-12-15','正常'],['张医生','136****5566','医生','2026-12-01','正常'],['admin','—','管理员','2026-11-30','正常']],
+    r=>['<button class="ghost-btn" style="padding:4px 8px;font-size:12px">详情</button> <button class="ghost-btn" style="padding:4px 8px;font-size:12px">禁用</button>']);
+
+  if(page === 'departments') return `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="tiny muted">科室字典供 Agent 分诊推荐使用（不含医生排班/号源/挂号）</span><button class="primary-btn" onclick="toast('原型演示：新增科室（模拟）')">＋ 新增科室</button></div>
+      <div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+        ${[['神经内科','头痛、头晕、失眠、肢体麻木'],['心血管内科','胸闷、胸痛、高血压、心悸'],['消化内科','胃痛、反酸、腹胀、腹泻'],['呼吸内科','咳嗽、发热、气喘、咽痛'],['皮肤科','皮疹、瘙痒、过敏'],['儿科','儿童发热、咳嗽、腹泻']].map(([d,s])=>`<div class="card" style="box-shadow:none;border:1px solid #eaf1fb;margin:0"><div style="display:flex;justify-content:space-between"><b>${d}</b><span class="pill green">启用</span></div><div class="tiny muted" style="margin-top:6px">常见症状：${s}</div></div>`).join('')}
+      </div>
+    </div>`;
+
+  if(page === 'doctors') return adminTable('医生列表（仅账号与资料，不做排班）','＋ 新增医生',
+    ['姓名','科室','职称','擅长','账号状态','操作'],
+    [['张医生','神经内科','主任医师','头晕头痛、脑血管病、睡眠障碍','正常'],['李医生','心血管内科','副主任医师','高血压、冠心病、心律失常','正常'],['王医生','消化内科','主治医师','胃炎、反流性食管炎、消化不良','正常'],['赵医生','呼吸内科','副主任医师','慢阻肺、哮喘、肺部感染','停用']],
+    r=>['<button class="ghost-btn" style="padding:4px 8px;font-size:12px">编辑</button> <button class="ghost-btn" style="padding:4px 8px;font-size:12px">重置密码</button>']);
+
+  if(page === 'consultations') return `
+    <div class="panel">
+      <div class="tiny muted" style="margin-bottom:10px">查看用户 AI 问诊会话、预诊报告与医生复核状态（只读）</div>
+      <table class="table"><thead><tr><th>会话 / 用户</th><th>主诉</th><th>紧急程度</th><th>建议科室</th><th>复核状态</th><th>时间</th></tr></thead><tbody>
+        ${reviews.map(r=>`<tr><td><b>${esc(r.patient)}</b><div class="tiny muted">${r.id}</div></td><td>${esc(r.symptoms).slice(0,26)}…</td><td><span class="status-tag ${levelClass(r.aiLevel)}">${r.aiLevel}</span></td><td>${r.aiDept}</td><td><span class="status-tag ${r.status==='待复核'?'status-pending':'status-done'}">${r.status}</span></td><td>${r.time}</td></tr>`).join('')}
+      </tbody></table>
+    </div>`;
+
+  if(page === 'kb') return `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span class="tiny muted">医疗知识文档 → 切分 → 向量/关键词索引 → RAG 检索与引用</span><button class="primary-btn" onclick="toast('原型演示：上传文档（模拟）')">＋ 上传文档</button></div>
+      <table class="table"><thead><tr><th>文档名称</th><th>分类</th><th>切分块数</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead><tbody>
+        ${[['高血压防治指南（2024）','慢病指南','126 块','已启用','2026-12-30'],['内科常见症状分诊手册','分诊知识','88 块','已启用','2026-12-29'],['体检指标解读手册','体检科普','64 块','已启用','2026-12-28'],['常用药物使用注意事项','用药常识','72 块','切分中','2026-12-31']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="status-tag ${r[3]==='已启用'?'status-done':'status-pending'}">${r[3]}</span></td><td>${r[4]}</td><td><button class="ghost-btn" style="padding:4px 8px;font-size:12px">查看 Chunk</button></td></tr>`).join('')}
+      </tbody></table>
+      <div class="tiny muted" style="margin-top:10px">检索测试入口：输入问题 → 展示向量/关键词召回、RRF 融合结果与引用片段（RAG 评测）</div>
+    </div>`;
+
+  if(page === 'articles') return adminTable('健康科普文章','＋ 发布文章',
+    ['标题','分类','状态','发布时间','操作'],
+    [['高血压患者的日常饮食清单','慢病管理','已发布','2026-12-28'],['体检报告常见异常指标速查','体检科普','已发布','2026-12-26'],['换季感冒如何区分普通感冒与流感','常见病','已发布','2026-12-22'],['久坐办公族的颈椎放松指南','健康生活','草稿','—']],
+    r=>['<button class="ghost-btn" style="padding:4px 8px;font-size:12px">编辑</button> <button class="ghost-btn" style="padding:4px 8px;font-size:12px">下架</button>']);
+
+  if(page === 'ai') return `
+    <div class="two-col">
+      <div class="panel">
+        <div class="card-title">系统 Prompt 模板（问诊 Agent）</div>
+        <div class="field"><textarea style="min-height:180px">你是一名健康管理辅助助手，不做诊断、不开处方。请先根据用户症状进行多轮追问，必要时调用工具查询用户档案/近期指标与知识库，输出结构化预诊建议并附免责声明；如遇胸痛、呼吸困难等急症，请立即提示拨打 120。</textarea></div>
+        <button class="primary-btn" onclick="toast('原型演示：Prompt 已保存（模拟）')">保存</button>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:14px">
+          <div class="card-title">急症关键词表</div>
+          <div class="pill-row">${['胸痛','呼吸困难','意识不清','大出血','抽搐','剧烈头痛','言语不清','晕厥'].map(w=>`<span class="pill red">${w}</span>`).join('')}</div>
+          <div class="tiny muted" style="margin-top:8px">命中后不等待模型，直接返回急救提示（调用前规则兜底）。</div>
+        </div>
+        <div class="panel">
+          <div class="card-title">模型配置</div>
+          <div class="kv-grid">
+            <div><div class="k">对话模型</div><div class="v">OpenAI 兼容接口（待 TASK-002 定）</div></div>
+            <div><div class="k">Embedding</div><div class="v">待 TASK-002 定</div></div>
+            <div><div class="k">流式输出</div><div class="v">SSE</div></div>
+            <div><div class="k">日志</div><div class="v">模型 / 耗时 / token / 状态</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if(page === 'logs') return adminTable('操作日志',null,
+    ['时间','操作人','操作','对象','结果'],
+    [['2026-12-31 10:30','admin','编辑知识库文档','高血压防治指南（2024）','成功'],['2026-12-31 10:12','admin','新增医生账号','赵医生','成功'],['2026-12-31 09:50','张医生','提交复核意见','RV-0998','成功'],['2026-12-30 17:20','admin','新增科室','皮肤科','成功']],
+    ()=>['']);
+  return '';
+}
+
+function adminTable(title, btn, heads, rows, actionFn){
+  return `
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="tiny muted">${esc(title)}</div>
+      ${btn ? `<button class="primary-btn" onclick="toast('原型演示：${esc(btn)}（模拟）')">${esc(btn)}</button>` : ''}
+    </div>
+    <table class="table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+      ${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}<td>${actionFn(r).join('')}</td></tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+// ====================== 渲染入口 ======================
+function render(){
+  document.getElementById('role-patient').classList.toggle('active', state.role==='patient');
+  document.getElementById('role-doctor').classList.toggle('active', state.role==='doctor');
+  document.getElementById('role-admin').classList.toggle('active', state.role==='admin');
+  const root = document.getElementById('root');
+  if(state.role === 'patient') root.innerHTML = renderPatient();
+  else if(state.role === 'doctor') root.innerHTML = renderDoctor();
+  else root.innerHTML = renderAdmin();
+  if(state.toast) root.insertAdjacentHTML('beforeend', `<div class="toast">${esc(state.toast)}</div>`);
+}
+render();
+</script>
+</body>
+</html>

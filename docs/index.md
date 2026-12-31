@@ -1,27 +1,23 @@
 # 基于大模型的健康管理辅助诊疗系统
 
-> 毕业设计项目文档中心
+> 毕业设计项目文档中心 · 2026-12-31
 
-## 项目简介
-
-面向个人与家庭的 AI 健康管家：健康档案与指标监测、AI 智能问诊与分诊、体检报告解读、知识库问答、慢病管理、预约挂号，以及配套的管理后台。
-
-**技术栈**：Java 25 · Spring Boot 4.2.1 · Spring Data JPA · MySQL 8.4 · React 19 · Vite 8 · Ant Design 6 · ECharts 6
+**定位**：类似蚂蚁阿福的个人 AI 健康助手——患者端为主，配管理后台与极简医生复核入口。  
+**核心**：以 RAG 为核心的健康问诊 Agent（多轮追问、工具调用、知识库检索、流式输出、结构化预诊报告）。  
+**技术选型**：待 TASK-002 技术方案确认（Agent 部分纯手写框架）。
 
 ## 文档导航
 
-| 文档 | 内容 |
+| 层 | 文档 |
 |---|---|
-| [产品调研与功能规划](01-产品调研与功能规划.md) | 竞品调研、GitHub 同类项目、功能模块规划、代码量预估 |
-| [开发规范](02-开发规范.md) | 项目"宪法"：包结构、命名、接口、错误码、数据库、AI 接入、Git 与协作约定 |
-| [项目前置准备清单](03-项目前置准备清单.md) | 动工前要完成的事项、风险与 GitHub 工具清单 |
-| [规格说明（Specs）使用指南](specs/README.md) | 每个模块的 spec / design / tasks 怎么写、怎么流转 |
+| 治理 | [00-协作规范](governance/00-协作规范.md) · [02-开发规范](governance/02-开发规范.md) |
+| 项目管理 | [05-项目总计划与进度](management/05-项目总计划与进度.md) · [任务总览](management/tasks/BACKLOG.md) |
+| 产品 | [01-产品调研与功能规划](product/01-产品调研与功能规划.md) |
+| 技术 | [04-架构设计与迭代方法](tech/04-架构设计与迭代方法.md) · [ADR](tech/adr/README.md) |
+| 规格 | [Specs 使用指南](specs/README.md) |
 
-## 本地开发
+## 常用命令
 
 ```bash
-make db-up       # 启动 MySQL 8.4（Docker）
-make backend     # 启动后端（http://localhost:8080）
-make frontend    # 启动前端（http://localhost:5173）
-make docs        # 启动本文档站（http://localhost:8000）
+make docs          # 启动文档站（http://localhost:8000）
 ```

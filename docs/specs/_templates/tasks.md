@@ -24,7 +24,7 @@
 
 - [ ] 代码实现通过构建（后端 `./mvnw test`，前端 `pnpm build`）
 - [ ] 单元测试覆盖核心逻辑，集成测试跑通主流程
-- [ ] 接口契约与 `docs/04-接口设计.md` / Swagger 一致
+- [ ] 接口契约与 `docs/tech/10-接口设计.md` / Swagger 一致
 - [ ] 数据库变更已同步到 `sql/schema.sql`（如有）
 - [ ] 截图、测试结果存入 `docs/evidence/`
 - [ ] `spec.md` / `design.md` / `tasks.md` 状态更新为 Done
