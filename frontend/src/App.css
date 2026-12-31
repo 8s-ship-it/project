@@ -1,0 +1,33 @@
+.app-layout {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(90deg, #1677ff, #36cfc9);
+}
+
+.app-logo {
+  font-size: 24px;
+  color: #fff;
+}
+
+.app-title.ant-typography {
+  margin: 0;
+  color: #fff;
+}
+
+.app-content {
+  display: flex;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.health-card {
+  width: 100%;
+  max-width: 640px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}

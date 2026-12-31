@@ -1,0 +1,60 @@
+site_name: 健康管理辅助诊疗系统 · 毕设文档
+site_description: 基于大模型的健康管理辅助诊疗系统 — 调研、规范、规格与开发文档
+docs_dir: docs
+site_dir: site
+not_in_nav: |
+  adr/_template.md
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换至深色模式
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换至浅色模式
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+nav:
+  - 首页: index.md
+  - 产品调研与功能规划: 01-产品调研与功能规划.md
+  - 开发规范: 02-开发规范.md
+  - 项目前置准备清单: 03-项目前置准备清单.md
+  - 架构设计与迭代方法: 04-架构设计与迭代方法.md
+  - 项目总计划与进度: 05-项目总计划与进度.md
+  - 架构决策记录（ADR）: adr/README.md
+  - 规格说明（Specs）:
+      - 使用指南: specs/README.md
+      - 模板:
+          - 需求规格 spec: specs/_templates/spec.md
+          - 技术设计 design: specs/_templates/design.md
+          - 任务清单 tasks: specs/_templates/tasks.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
